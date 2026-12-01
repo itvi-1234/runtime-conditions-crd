@@ -1,0 +1,25 @@
+name: E2E
+
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  crd-admission:
+    permissions:
+      contents: read
+    name: CRD admission on KinD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Create KinD cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+
+      - name: Run CRD admission tests
+        run: python3 tests/test_crd_admission.py
