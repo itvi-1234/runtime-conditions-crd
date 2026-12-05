@@ -1,0 +1,186 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: fulfillments.runtimeconditions.io
+spec:
+  group: runtimeconditions.io
+  names:
+    kind: Fulfillment
+    listKind: FulfillmentList
+    plural: fulfillments
+    shortNames:
+    - rcf
+    - rcfulfillment
+    - rcfulfillments
+    singular: fulfillment
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.profileName
+      name: Profile
+      type: string
+    - jsonPath: .spec.condition
+      name: Condition
+      type: string
+    - jsonPath: .spec.environment
+      name: Environment
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          Fulfillment is a report, written by a platform adapter, of which
+          resources fulfill one Condition of a RuntimeConditionsProfile in one
+          environment.
+
+          Adapters create a Fulfillment next to the resources they create, and
+          can set an owner reference to the resource that did the work, so the
+          Fulfillment is deleted with it. The owner must be in the same namespace
+          or be cluster-scoped. Several adapters can report on the same Condition,
+          each with its own Fulfillment. Readers such as Backstage only read
+          Fulfillments; fulfillment is never inferred.
+
+          Unlike the profile, which mirrors the Runtime Conditions Profile
+          document field for field, a Fulfillment has no external document to
+          mirror, so it uses a regular spec.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec is the report.
+            properties:
+              condition:
+                description: |-
+                  condition is the name of the Condition in the profile, copied
+                  exactly. Only a named Condition can be reported: never use a
+                  generated or position-based name.
+                maxLength: 128
+                minLength: 1
+                type: string
+              environment:
+                description: |-
+                  environment is a free-form label, chosen by the adapter, for where
+                  the Condition is fulfilled, e.g. "dev" or "production". It is not
+                  derived from where the Fulfillment lives, and readers compare it as
+                  an exact string.
+                maxLength: 63
+                minLength: 1
+                type: string
+              profileName:
+                description: profileName is the metadata.name of the RuntimeConditionsProfile.
+                maxLength: 253
+                minLength: 1
+                type: string
+              profileNamespace:
+                description: |-
+                  profileNamespace is the namespace of the RuntimeConditionsProfile.
+                  Defaults to the namespace of this Fulfillment.
+                maxLength: 63
+                minLength: 1
+                pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                type: string
+              resources:
+                description: |-
+                  resources are the resources that fulfill the Condition. One Condition
+                  is often fulfilled by several, e.g. a database, a Secret and a network
+                  policy.
+                items:
+                  description: |-
+                    FulfillingResource is one concrete resource that helps fulfill a
+                    Condition, such as a database, a network policy or a Secret.
+                  properties:
+                    automation:
+                      description: automation is the tool that created or manages
+                        this resource.
+                      properties:
+                        reference:
+                          description: |-
+                            reference identifies what in the tool did the work, e.g. a Promise
+                            or Composition name.
+                          maxLength: 2048
+                          minLength: 1
+                          type: string
+                        tool:
+                          description: |-
+                            tool is the automation tool, e.g. "kratix", "crossplane" or "terraform".
+                            Free-form: the set of tools is not fixed.
+                          maxLength: 253
+                          minLength: 1
+                          type: string
+                      required:
+                      - tool
+                      type: object
+                    componentRef:
+                      description: |-
+                        componentRef is the Backstage entity of the resource, e.g.
+                        "component:default/inventory-service", when it has one.
+                      maxLength: 2048
+                      minLength: 1
+                      type: string
+                    kind:
+                      description: kind is the kind of resource, e.g. "CiliumNetworkPolicy"
+                        or "database".
+                      maxLength: 253
+                      minLength: 1
+                      type: string
+                    provider:
+                      description: |-
+                        provider is where the resource lives, e.g. "kubernetes" or "aws".
+                        Free-form: the set of providers is not fixed.
+                      maxLength: 253
+                      minLength: 1
+                      type: string
+                    reference:
+                      description: |-
+                        reference uniquely identifies the resource in its environment, e.g.
+                        namespace/name for Kubernetes or an ARN for AWS. Never put secret
+                        values here, only a reference to where they are kept.
+                      maxLength: 2048
+                      minLength: 1
+                      type: string
+                  required:
+                  - kind
+                  - provider
+                  - reference
+                  type: object
+                maxItems: 64
+                minItems: 1
+                type: array
+            required:
+            - condition
+            - environment
+            - profileName
+            - resources
+            type: object
+        required:
+        - metadata
+        - spec
+        type: object
+    selectableFields:
+    - jsonPath: .spec.profileName
+    - jsonPath: .spec.condition
+    - jsonPath: .spec.environment
+    served: true
+    storage: true
+    subresources: {}

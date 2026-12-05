@@ -1,0 +1,22 @@
+## Sample Fulfillment: an adapter reports that a CiliumNetworkPolicy, created
+## by Kratix, fulfills the available-stock-capability Condition of the
+## request-coordinator sample profile in the dev environment.
+apiVersion: runtimeconditions.io/v1alpha1
+kind: Fulfillment
+metadata:
+  name: request-coordinator-available-stock-capability-dev
+  labels:
+    app.kubernetes.io/name: runtime-conditions-crd
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  profileName: request-coordinator
+  condition: available-stock-capability
+  environment: dev
+  resources:
+    - kind: CiliumNetworkPolicy
+      provider: kubernetes
+      reference: applications/request-coordinator-egress
+      componentRef: component:default/inventory-service
+      automation:
+        tool: kratix
+        reference: cnp-promise
