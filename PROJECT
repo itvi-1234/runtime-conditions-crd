@@ -17,4 +17,12 @@ resources:
   kind: RuntimeConditionsProfile
   path: github.com/runtimeconditions/runtime-conditions-crd/api/v1alpha1
   version: v1alpha1
+- api:
+    crdVersion: v1
+    namespaced: true
+  domain: ""
+  group: runtimeconditions.io
+  kind: Fulfillment
+  path: github.com/runtimeconditions/runtime-conditions-crd/api/v1alpha1
+  version: v1alpha1
 version: "3"

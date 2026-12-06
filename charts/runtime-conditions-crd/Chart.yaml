@@ -1,8 +1,8 @@
 apiVersion: v2
 name: runtime-conditions-crd
-description: The RuntimeConditionsProfile CustomResourceDefinition (runtimeconditions.io/v1alpha1)
+description: The Runtime Conditions CustomResourceDefinitions, RuntimeConditionsProfile and Fulfillment (runtimeconditions.io/v1alpha1)
 type: application
-version: 0.1.1
+version: 0.2.0
 appVersion: v1alpha1
 home: https://runtimeconditions.io
 sources:
